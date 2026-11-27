@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>종촌중 2학년 · 기말 7~8과 유형별 OMR</title>
+<style>
+:root{
+  --bg:#FAF6EF; --surface:#FFFFFF; --ink:#2E2A24; --muted:#8A7F70;
+  --line:#E6DCCB; --accent:#3D7A5A; --accent-soft:#EAF2ED;
+  --wrong:#B23A2E; --gold:#C9821F; --radius:10px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  background:var(--bg); color:var(--ink);
+  font-family:'Malgun Gothic','맑은 고딕','Apple SD Gothic Neo',-apple-system,BlinkMacSystemFont,sans-serif;
+  font-size:15px; line-height:1.55; padding-bottom:80px;
+}
+.wrap{max-width:720px;margin:0 auto;padding:0 14px}
+header{background:var(--surface);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:30}
+.hd{display:flex;align-items:center;gap:10px;padding:14px 0 10px;flex-wrap:wrap}
+.hd h1{font-size:17px;font-weight:700;margin:0;letter-spacing:-0.02em}
+.hd .who{font-size:13px;color:var(--muted);margin-left:auto;display:flex;align-items:center;gap:6px}
+.hd .who input{
+  width:88px;padding:5px 9px;border:1px solid var(--line);border-radius:7px;
+  background:var(--surface);font-size:13px;font-family:inherit;color:var(--ink);font-weight:600
+}
+.hd .who input:focus{outline:2px solid var(--accent);outline-offset:1px;border-color:transparent}
+.tabwrap{padding-bottom:10px}
+.tabrow{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:6px}
+.tabrow::-webkit-scrollbar{display:none}
+.tabrow .lbl{flex:0 0 auto;align-self:center;font-size:12px;font-weight:700;color:var(--muted);padding-right:2px}
+.tab{
+  flex:0 0 auto;border:1px solid var(--line);background:var(--bg);color:var(--muted);
+  padding:7px 13px;border-radius:999px;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap;font-family:inherit
+}
+.tab.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.tab.done::after{content:' ✓';color:var(--gold)}
+.tab.on.done::after{color:#fff}
+.sheet-head{padding:20px 0 4px}
+.sheet-head h2{font-size:20px;margin:0;letter-spacing:-0.02em}
+.sheet-head span{font-size:13px;color:var(--muted)}
+.note{background:#FDF6E6;border:1px solid #EFE0BE;border-radius:8px;padding:11px 13px;
+  font-size:13px;color:#6B5626;line-height:1.6;margin:12px 0}
+.group{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);margin:14px 0;overflow:hidden}
+.group>h3{margin:0;padding:12px 14px;font-size:14px;font-weight:700;
+  background:#F4EEE3;border-bottom:1px solid var(--line);letter-spacing:-0.01em}
+.group>h3 em{font-style:normal;font-weight:400;color:var(--muted);font-size:12px;margin-left:6px}
+.row{display:flex;align-items:center;gap:10px;padding:9px 14px;border-bottom:1px solid #F2EBDE;flex-wrap:wrap}
+.row:last-child{border-bottom:0}
+.num{width:30px;flex:0 0 30px;font-size:14px;font-weight:700;color:var(--muted)}
+.row.ok .num{color:var(--accent)}
+.row.no .num{color:var(--wrong)}
+.bubbles{display:flex;gap:6px}
+.bubble{width:38px;height:38px;border-radius:50%;border:1.5px solid var(--line);background:var(--surface);
+  font-size:15px;font-family:inherit;color:var(--muted);cursor:pointer;display:grid;place-items:center;padding:0}
+.bubble.on{background:var(--ink);border-color:var(--ink);color:#fff;font-weight:700}
+.multi{font-size:11px;color:var(--gold);font-weight:700}
+.actions{display:flex;gap:8px;margin:18px 0 10px}
+.actions button{flex:1;padding:13px;border-radius:var(--radius);font-size:15px;font-weight:700;font-family:inherit;cursor:pointer}
+.btn-grade{border:0;background:var(--accent);color:#fff}
+.btn-reset{border:1px solid var(--line);background:var(--surface);color:var(--muted)}
+.result{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+  padding:16px;margin-bottom:24px;display:none}
+.result.show{display:block}
+.score{font-size:15px;font-weight:700;margin-bottom:8px}
+.score b{font-size:26px;color:var(--accent)}
+.wronglist{font-size:13px;color:var(--muted);line-height:1.8}
+.wronglist b{color:var(--wrong)}
+.stamp{margin-top:10px;font-size:13px;color:var(--muted)}
+footer{text-align:center;font-size:12px;color:var(--muted);padding:26px 0}
+@media (max-width:420px){ .bubble{width:34px;height:34px;font-size:14px} }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="hd">
+      <h1>종촌중 2학년 · 기말 7~8과</h1>
+      <div class="who"><input id="nm" type="text" placeholder="이름" autocomplete="off"><span>종촌중</span></div>
+    </div>
+    <div class="tabwrap" id="tabs"></div>
+  </div>
+</header>
+<main class="wrap" id="sheet"></main>
+<footer>봄날영어수학학원</footer>
+<script>
+const SHEETS=[
+ {id:'S0', tab:'7과 문법', title:'7과 · 문법 집중', mc:[3, 5, 5, 4, 1, 5, 3, 2, 4, 3, 3, 2, 3, 4, 4, 5, 2, 2, 3, 1, 4, 3, 2, 2, 3]},
+ {id:'S1', tab:'7과 빈출1', title:'7과 · 빈출유형 1', mc:[4, 4, 3, 3, 1, 2, 3, 4, 4, 4, 1, 2, 2, 2, 2, 4, 4, 1, 3, 4, 1, 2, 3, 4, 4]},
+ {id:'S2', tab:'7과 빈출2', title:'7과 · 빈출유형 2', mc:[5, 3, 3, 2, 4, 3, 2, 1, 4, 5, 3, 1, 2, 4, 3, 2, 2, 1, 2, 2, 4, 5, 2, 3, 3]},
+ {id:'S3', tab:'7과 빈출3', title:'7과 · 빈출유형 3', mc:[1, 2, 2, 5, 4, 5, 5, 4, 1, 2, 2, 3, 3, 4, 1, 2, 2, 2, 5, 1, 1, 2, 4, 2, 2]},
+ {id:'S4', tab:'7과 빈출4', title:'7과 · 빈출유형 4', mc:[2, 3, 2, 3, 5, 4, 2, 4, 5, 2, 4, 1, 2, 5, 4, 4, 4, 3, 4, 4, 2, 3, 5, 3, 4]},
+ {id:'S5', tab:'7과 오답1', title:'7과 · 오답유형 1', mc:[2, 5, 4, 1, 4, 1, 1, 3, 1, 2, 2, 1, 5, 3, 4, 5, 2, 2, 1, 1]},
+ {id:'S6', tab:'7과 오답2', title:'7과 · 오답유형 2', mc:[1, 3, 3, 3, 2, 3, 2, 3, 1, 2, 2, 4, 1, 2, 4, 2, 2, 2, 1, 4]},
+ {id:'S7', tab:'7과 오답3', title:'7과 · 오답유형 3', mc:[1, [3, 5], 2, 1, 4, 5, 1, 2, 1, 1, 5, 5, 2, 2, 3, 3, 2, 3, 3, 2]},
+ {id:'S8', tab:'8과 문법', title:'8과 · 문법 집중', mc:[2, 1, 1, 4, 5, 4, 2, 1, 3, 2, 2, 1, 4, 4, 1, 4, 2, 1, 2, 2, 1, 1, 4, 2, 2]},
+ {id:'S9', tab:'8과 빈출1', title:'8과 · 빈출유형 1', mc:[2, 3, 1, 2, 1, 4, 3, 4, 5, 1, 2, 1, 4, 3, 1, 2, 3, 5, 2, 3, 1, 3, 1, 3, 3]},
+ {id:'S10', tab:'8과 빈출2', title:'8과 · 빈출유형 2', mc:[2, 2, 1, 1, 2, 3, 3, 2, 4, 4, 3, 3, 3, 2, 3, 4, 5, 1, 4, [2, 4], 3, 2, 5, 3, 4]},
+ {id:'S11', tab:'8과 빈출3', title:'8과 · 빈출유형 3', mc:[4, 1, 3, 2, 3, 3, 2, 1, 1, 4, 3, 1, 5, 4, 3, 4, 1, 3, 1, 1, 1, 4, 3, 3, 5]},
+ {id:'S12', tab:'8과 빈출4', title:'8과 · 빈출유형 4', mc:[3, 1, 4, 5, 1, 1, 3, 4, 4, 1, 3, 2, 1, 1, 1, 2, 3, 3, 2, 1, 3, 2, 2, 2, 3]},
+ {id:'S13', tab:'8과 오답1', title:'8과 · 오답유형 1', mc:[3, 4, 1, 4, 4, 1, 4, 2, 3, 2, 1, 2, 3, 4, 1, 4, 4, 5, 1, 3]},
+ {id:'S14', tab:'8과 오답2', title:'8과 · 오답유형 2', mc:[[1, 3], 3, 3, 4, 2, 1, 3, 2, 5, 1, 3, 2, 3, 3, 4, 4, 1, 4, 4, 5]},
+ {id:'S15', tab:'8과 오답3', title:'8과 · 오답유형 3', mc:[3, 1, 3, 4, 3, 3, 3, 2, 2, 1, 2, 4, 3, 5, 5, 2, 1, 5, 3, 1]}
+];
+
+const KEY='bn_omr_m2_78type_jc';
+const SCHOOL='종촌중';
+let S=load(), cur=0;
+function load(){
+  try{ const v=JSON.parse(localStorage.getItem(KEY)); if(v&&v.ans) return v; }catch(e){}
+  return {name:'', ans:{}, graded:{}};
+}
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
+const nmEl=document.getElementById('nm');
+nmEl.value=S.name||(function(){try{return localStorage.getItem('bn_name')||''}catch(e){return ''}})();
+nmEl.oninput=()=>{ S.name=nmEl.value.trim();
+  try{localStorage.setItem('bn_name',S.name);localStorage.setItem('bn_school',SCHOOL)}catch(e){}
+  save(); };
+function k(sid,n){ return sid+'|'+n; }
+function buildTabs(){
+  const t=document.getElementById('tabs'); t.innerHTML='';
+  [['7과',0,8],['8과',8,16]].forEach(grp=>{
+    const row=document.createElement('div'); row.className='tabrow';
+    const l=document.createElement('span'); l.className='lbl'; l.textContent=grp[0]; row.appendChild(l);
+    for(let i=grp[1];i<grp[2];i++){
+      const sh=SHEETS[i];
+      const b=document.createElement('button');
+      b.className='tab'+(i===cur?' on':'')+(S.graded[sh.id]?' done':'');
+      b.textContent=sh.tab.replace(/^\d과\s*/,'');
+      b.onclick=(function(n){return function(){ render(n); window.scrollTo({top:0}); };})(i);
+      row.appendChild(b);
+    }
+    t.appendChild(row);
+  });
+}
+function render(i){
+  cur=i; buildTabs();
+  const sh=SHEETS[i], m=document.getElementById('sheet'); m.innerHTML='';
+  const head=document.createElement('div'); head.className='sheet-head';
+  head.innerHTML='<h2>'+sh.title+'</h2><span>객관식 1~'+sh.mc.length+'번</span>';
+  m.appendChild(head);
+  const note=document.createElement('div'); note.className='note';
+  note.textContent='고른 번호를 마킹하고 아래 [채점하기]를 누르세요. 정답은 보이지 않고 맞았는지만 표시됩니다.';
+  m.appendChild(note);
+  const g=document.createElement('div'); g.className='group';
+  const h=document.createElement('h3'); h.innerHTML='답안 마킹<em>총 '+sh.mc.length+'문항</em>'; g.appendChild(h);
+  sh.mc.forEach(function(correct,idx){
+    const n=String(idx+1), key=k(sh.id,n), multi=Array.isArray(correct);
+    const row=document.createElement('div'); row.className='row';
+    const nd=document.createElement('div'); nd.className='num'; nd.textContent=n; row.appendChild(nd);
+    const wrap=document.createElement('div'); wrap.className='bubbles';
+    const picked=S.ans[key]||[];
+    for(let v=1;v<=5;v++){
+      const b=document.createElement('button'); b.className='bubble';
+      b.textContent='①②③④⑤'[v-1];
+      if(picked.indexOf(v)>=0) b.classList.add('on');
+      b.onclick=(function(val){return function(){
+        let a=(S.ans[key]||[]).slice();
+        if(multi){ const j=a.indexOf(val); if(j>=0) a.splice(j,1); else a.push(val); a.sort(); }
+        else { a = a.indexOf(val)>=0 ? [] : [val]; }
+        S.ans[key]=a; save(); render(cur);
+      };})(v);
+      wrap.appendChild(b);
+    }
+    row.appendChild(wrap);
+    if(multi){ const mm=document.createElement('span'); mm.className='multi'; mm.textContent='모두 고르기'; row.appendChild(mm); }
+    if(S.graded[sh.id]) row.classList.add(judge(picked,correct)?'ok':'no');
+    g.appendChild(row);
+  });
+  m.appendChild(g);
+  const act=document.createElement('div'); act.className='actions';
+  const gb=document.createElement('button'); gb.className='btn-grade'; gb.textContent='채점하기';
+  gb.onclick=function(){ S.graded[sh.id]=1; save(); render(cur);
+    const r=document.getElementById('res'); if(r) r.scrollIntoView({behavior:'smooth',block:'center'}); };
+  const rb=document.createElement('button'); rb.className='btn-reset'; rb.textContent='다시 풀기';
+  rb.onclick=function(){
+    if(!confirm(sh.title+' 답을 모두 지울까요?')) return;
+    Object.keys(S.ans).forEach(function(x){ if(x.indexOf(sh.id+'|')===0) delete S.ans[x]; });
+    delete S.graded[sh.id]; save(); render(cur); window.scrollTo({top:0}); };
+  act.appendChild(gb); act.appendChild(rb); m.appendChild(act);
+  const res=document.createElement('div'); res.className='result'; res.id='res'; m.appendChild(res);
+  if(S.graded[sh.id]) showResult(sh);
+}
+function judge(a,c){
+  a=a||[];
+  if(Array.isArray(c)){ return a.length===c.length && c.every(function(v){return a.indexOf(v)>=0;}); }
+  return a.length===1 && a[0]===c;
+}
+function showResult(sh){
+  let right=0, wrong=[], blank=0;
+  sh.mc.forEach(function(c,idx){
+    const n=String(idx+1), a=S.ans[k(sh.id,n)]||[];
+    if(!a.length) blank++;
+    if(judge(a,c)) right++; else wrong.push(n);
+  });
+  const r=document.getElementById('res'); r.className='result show';
+  let html='<div class="score"><b>'+right+'</b> / '+sh.mc.length+' 개 정답</div>';
+  if(blank) html+='<div class="wronglist" style="color:var(--gold)">아직 마킹하지 않은 문항이 '+blank+'개 있어요.</div>';
+  if(wrong.length) html+='<div class="wronglist"><b>다시 볼 문제</b>　'+wrong.join(' · ')+'</div>';
+  else html+='<div class="wronglist">전부 맞았습니다. 선생님께 보여주세요.</div>';
+  html+='<div class="stamp">'+SCHOOL+' '+(S.name||'이름 미입력')+' · '+sh.title+'</div>';
+  r.innerHTML=html;
+}
+render(0);
+</script>
+</body>
+</html>
